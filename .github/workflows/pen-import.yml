@@ -1,0 +1,27 @@
+name: one-time import (pen)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pen-import.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import files
+        env:
+          SRC: 'https://sg.migoo.ai/beeai/api/v1/media/signed/budee/2026/12/01/67f66018.gz?expires=1796125323&sig=4ce13ed6e906807f7223e3bb8b76f3a0caad52927a8318e7160ef3f851b591e9'
+        run: |
+          set -e
+          curl -fsSL -o /tmp/p.tgz "$SRC"
+          echo 'cd23ab27e1c2efc0f9688638a355d802476e19ec1d9d5868f0f73afbc70457d3  /tmp/p.tgz' | sha256sum -c -
+          tar -xzf /tmp/p.tgz -C .
+          git rm -q .github/workflows/pen-import.yml
+          git config user.name 'hhoshizora-usagi'
+          git config user.email '1@f.2-d.jp'
+          git add -A
+          git commit -m 'effect-gallery に「手書きペン」3種を追加（18カテゴリー・119個）'
+          git push
